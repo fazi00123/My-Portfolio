@@ -1,3 +1,9 @@
+import convinceMe from "./assets/images/convince me.png";
+import lawyer from "./assets/images/lawyer.png";
+import luckyMedia from "./assets/images/lucky media.png";
+import ollu from "./assets/images/ollu.png";
+import treeConnect from "./assets/images/tree connect.png";
+
 const logotext = "FIAZ";
 const meta = {
     title: "Muhammad Fiaz Iqbal",
@@ -12,7 +18,7 @@ const introdata = {
         third: "I create frontend interfaces",
     },
     description: "I am a passionate Web Developer with expertise in Frontend and Full Stack Development. I specialize in creating responsive, user-friendly, and modern web applications.",
-    your_img_url: "https://images.unsplash.com/photo-1514790193030-c89d266d5a9d",
+    your_img_url: "",
 };
 
 const dataabout = {
@@ -149,10 +155,9 @@ const contactConfig = {
 };
 
 const socialprofils = {
-    github: "",
-    facebook: "",
-    linkedin: "",
-    twitter: "",
+    github: "https://github.com/fazi00123",
+    linkedin: "https://www.linkedin.com/in/muhammad-fiaz-iqbal-b37b2233a/",
+    twitter: "#",
 };
 export {
     meta,

@@ -16,11 +16,9 @@ import { socialprofils } from "../../content_option";
 
 const ICON_MAPPING = {
   default: FaCircle,
-  facebook: FaFacebookF,
   github: FaGithub,
   instagram: FaInstagram,
   linkedin: FaLinkedin,
-  snapchat: FaSnapchatGhost,
   tiktok: FaTiktok,
   twitter: FaTwitter,
   twitch: FaTwitch,
