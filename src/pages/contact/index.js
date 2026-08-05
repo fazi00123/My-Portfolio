@@ -1,9 +1,8 @@
-import React, { useState } from "react";
-import * as emailjs from "emailjs-com";
+import React, { useState, useEffect } from "react";
 import "./style.css";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { meta } from "../../content_option";
-import { Container, Row, Col, Alert } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
 import { contactConfig } from "../../content_option";
 
 export const ContactUs = () => {
@@ -12,49 +11,51 @@ export const ContactUs = () => {
     name: "",
     message: "",
     loading: false,
-    show: false,
-    alertmessage: "",
-    variant: "",
   });
+
+  const [popup, setPopup] = useState({
+    show: false,
+    type: "",       // "success" or "error"
+    message: "",
+  });
+
+  // Auto-close popup after 4 seconds
+  useEffect(() => {
+    if (popup.show) {
+      const timer = setTimeout(() => setPopup((p) => ({ ...p, show: false })), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [popup.show]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setFormdata({ loading: true });
+    setFormdata((prev) => ({ ...prev, loading: true }));
 
-    const templateParams = {
-      from_name: formData.email,
-      user_name: formData.name,
-      to_name: contactConfig.YOUR_EMAIL,
+    const payload = {
+      name: formData.name,
+      email: formData.email,
       message: formData.message,
     };
 
-    emailjs
-      .send(
-        contactConfig.YOUR_SERVICE_ID,
-        contactConfig.YOUR_TEMPLATE_ID,
-        templateParams,
-        contactConfig.YOUR_USER_ID
-      )
-      .then(
-        (result) => {
-          console.log(result.text);
-          setFormdata({
-            loading: false,
-            alertmessage: "SUCCESS! ,Thankyou for your messege",
-            variant: "success",
-            show: true,
-          });
-        },
-        (error) => {
-          console.log(error.text);
-          setFormdata({
-            alertmessage: `Faild to send!,${error.text}`,
-            variant: "danger",
-            show: true,
-          });
-          document.getElementsByClassName("co_alert")[0].scrollIntoView();
+    fetch(contactConfig.MAIL_API_URL || "./send_mail.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "success") {
+          setFormdata({ email: "", name: "", message: "", loading: false });
+          setPopup({ show: true, type: "success", message: data.message || "Your message has been sent!" });
+        } else {
+          setFormdata((prev) => ({ ...prev, loading: false }));
+          setPopup({ show: true, type: "error", message: data.message || "Failed to send. Please try again." });
         }
-      );
+      })
+      .catch(() => {
+        setFormdata((prev) => ({ ...prev, loading: false }));
+        setPopup({ show: true, type: "error", message: "Connection error. Please check your server." });
+      });
   };
 
   const handleChange = (e) => {
@@ -79,18 +80,39 @@ export const ContactUs = () => {
           </Col>
         </Row>
         <Row className="sec_sp">
-          <Col lg="12">
-            <Alert
-              //show={formData.show}
-              variant={formData.variant}
-              className={`rounded-0 co_alert ${formData.show ? "d-block" : "d-none"
-                }`}
-              onClose={() => setFormdata({ show: false })}
-              dismissible
+        {/* ── Custom Popup Notification ── */}
+        {popup.show && (
+          <div className="contact__popup__overlay" onClick={() => setPopup((p) => ({ ...p, show: false }))}>
+            <div
+              className={`contact__popup ${popup.type === "success" ? "popup--success" : "popup--error"}`}
+              onClick={(e) => e.stopPropagation()}
             >
-              <p className="my-0">{formData.alertmessage}</p>
-            </Alert>
-          </Col>
+              <div className="popup__icon">
+                {popup.type === "success" ? (
+                  <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="26" cy="26" r="25" stroke="currentColor" strokeWidth="2"/>
+                    <path d="M14 27l8 8 16-16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="26" cy="26" r="25" stroke="currentColor" strokeWidth="2"/>
+                    <path d="M18 18l16 16M34 18L18 34" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+                  </svg>
+                )}
+              </div>
+              <h4 className="popup__title">
+                {popup.type === "success" ? "Message Sent!" : "Send Failed"}
+              </h4>
+              <p className="popup__message">{popup.message}</p>
+              <button
+                className="popup__close"
+                onClick={() => setPopup((p) => ({ ...p, show: false }))}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
           <Col lg="5" className="mb-5">
             <h3 className="color_sec py-4">Get in touch</h3>
             <address>

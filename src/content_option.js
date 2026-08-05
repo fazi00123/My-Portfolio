@@ -149,9 +149,9 @@ const contactConfig = {
     YOUR_EMAIL: "muhammadfiaz1329@gmail.com",
     YOUR_FONE: "+92 3474713319",
     description: "Feel free to reach out to me for any web development projects, collaborations, or inquiries. I am always open to discussing new ideas and bringing them to life.",
-    YOUR_SERVICE_ID: "service_id",
-    YOUR_TEMPLATE_ID: "template_id",
-    YOUR_USER_ID: "user_id",
+    MAIL_API_URL: typeof window !== "undefined" && window.location.hostname === "localhost" && window.location.port === "3000"
+        ? "http://localhost/My%20web%20Portfolio/public/send_mail.php"
+        : "./send_mail.php",
 };
 
 const socialprofils = {
